@@ -1,143 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Favicon & manifest -->
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="manifest" href="/site.webmanifest" />
+    <!-- Favicon & manifest -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Meta OG / Twitter -->
-  <title>João Beleza</title>
-  <meta name="title" content="João Beleza" />
-  <meta name="description" content="Um site sobre o meu amigo João Beleza." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://joaobeleza.pt/" />
-  <meta property="og:title" content="João Beleza" />
-  <meta property="og:description" content="Um site sobre o meu amigo João Beleza." />
-  <meta property="og:image" content="/preview.png" />
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://joaobeleza.pt/" />
-  <meta property="twitter:title" content="João Beleza" />
-  <meta property="twitter:description" content="Um site sobre o meu amigo João Beleza." />
-  <meta property="twitter:image" content="/preview.png" />
+    <!-- Meta OG / Twitter -->
+    <title>João Beleza</title>
+    <meta name="title" content="João Beleza" />
+    <meta name="description" content="Um site sobre o meu amigo João Beleza." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://joaobeleza.pt/" />
+    <meta property="og:title" content="João Beleza" />
+    <meta
+      property="og:description"
+      content="Um site sobre o meu amigo João Beleza."
+    />
+    <meta property="og:image" content="/preview.png" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://joaobeleza.pt/" />
+    <meta property="twitter:title" content="João Beleza" />
+    <meta
+      property="twitter:description"
+      content="Um site sobre o meu amigo João Beleza."
+    />
+    <meta property="twitter:image" content="/preview.png" />
 
-  <style>
-    :root {
-      --focus-x: 34%;
-      --focus-y: 36.4%;
-      --img-ratio: 0.8;
-      --zoom-duration: 18s;
-    }
+    <style>
+      :root {
+        --focus-x: 36.6%;
+        --focus-y: 45.9%;
+        --img-ratio: 0.78;
+        --zoom-duration: 30s;
+        --audio-pause: 10000ms;
+      }
 
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; overflow: hidden; background: #000; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+      }
 
-    #loader {
-      position: fixed; inset: 0; background: #000; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-family: system-ui, sans-serif; font-size: 1.2rem; z-index: 9999;
-      user-select: none; cursor: pointer;
-    }
+      #loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        color: #fff;
+        font: 1.2rem system-ui, sans-serif;
+        z-index: 9999;
+        user-select: none;
+        cursor: pointer;
+        text-align: center;
+      }
 
-    .zoom-wrap {
-      position: fixed; left: 0; width: 100vw;
-      height: calc(100vw * var(--img-ratio));
-      top: 50%; transform-origin: var(--focus-x) var(--focus-y);
-    }
+      .zoom-wrap {
+        position: fixed;
+        left: 0;
+        width: 100vw;
+        height: calc(100vw * var(--img-ratio));
+        top: 50%;
+        transform-origin: var(--focus-x) var(--focus-y);
+      }
 
-    .layer { position: absolute; inset: 0; transform-origin: inherit; }
-    .layer img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  </style>
-</head>
-<body>
-  <div id="loader">A carregar…</div>
-  <div class="zoom-wrap" id="zoomWrap"></div>
+      .layer {
+        position: absolute;
+        inset: 0;
+        transform-origin: inherit;
+      }
 
-  <audio id="bgAudio" loop preload="auto">
-    <source src="beleza.mp3" type="audio/mpeg" />
-  </audio>
+      .layer img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">A carregar…</div>
+    <div class="zoom-wrap" id="zoomWrap"></div>
 
-  <script>
-    /* ------------ build layers ------------ */
-    const DEPTH = 7;
-    const IMG_SRC = 'beleza.png';
-    const wrap = document.getElementById('zoomWrap');
-    const loader = document.getElementById('loader');
+    <audio id="bgAudio" preload="auto">
+      <source src="beleza_cut.mp3" type="audio/mpeg" />
+    </audio>
 
-    for (let d = 0; d < DEPTH; d++) {
-      const scale = 4 / Math.pow(4, d);
-      const layer = document.createElement('div');
-      layer.className = `layer depth-${d}`;
-      layer.style.cssText = `transform:scale(${scale});z-index:${(DEPTH - d) * 10};${d > 0 ? 'border:1px solid #fff' : ''}`;
-      const img = document.createElement('img');
-      img.src = IMG_SRC;
-      img.alt = `depth ${d}`;
-      layer.appendChild(img);
-      wrap.appendChild(layer);
-    }
+    <script>
+      /* ======= config ======= */
+      const DEPTH = 7;
+      const SCALE_BASE = 3.8;
+      const IMG_SRC = "beleza.png";
+      const PAUSE_MS =
+        parseInt(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--audio-pause"
+          )
+        ) || 4000;
+      const DEBUG = false;
 
-    /* ------------ preload promises ------------ */
-    const imagesReady = Promise.all(
-      [...document.querySelectorAll('.layer img')].map(img => img.complete ? Promise.resolve() : new Promise(res => img.addEventListener('load', res, { once: true })))
-    );
+      /* ======= DOM refs ======= */
+      const wrap = document.getElementById("zoomWrap");
+      const loader = document.getElementById("loader");
+      const audio = document.getElementById("bgAudio");
 
-    const audio = document.getElementById('bgAudio');
-    audio.load();
+      /* ======= layers ======= */
+      for (let d = 0; d < DEPTH; d++) {
+        const scale = SCALE_BASE / Math.pow(SCALE_BASE, d);
+        const layer = document.createElement("div");
+        layer.className = `layer depth-${d}`;
+        layer.style.cssText = `transform:scale(${scale});z-index:${
+          (DEPTH - d) * 10
+        };`;
+        const img = Object.assign(document.createElement("img"), {
+          src: IMG_SRC,
+          alt: `depth ${d}`,
+        });
+        layer.appendChild(img);
+        wrap.appendChild(layer);
+      }
 
-    const audioReady = new Promise(res => audio.addEventListener('canplaythrough', res, { once: true }));
+      /* ======= preload ======= */
+      const imagesReady = Promise.all(
+        [...document.querySelectorAll(".layer img")].map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((r) =>
+                img.addEventListener("load", r, { once: true })
+              )
+        )
+      );
+      audio.load();
+      const audioReady = new Promise((r) =>
+        audio.addEventListener("canplaythrough", r, { once: true })
+      );
 
-    /* ------------ animation setup ------------ */
-    const DURATION = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom-duration')) * 1000;
-    function animate(ts) {
-      const t = (ts % DURATION) / DURATION;
-      wrap.style.transform = `translateY(-50%) scale(${Math.pow(4, t)})`;
-      requestAnimationFrame(animate);
-    }
+      /* ======= animation state ======= */
+      const DURATION =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--zoom-duration"
+          )
+        ) * 1000;
+      let cycle = 0; // ms progressed inside current zoom cycle
+      let lastTs = null;
+      let paused = true;
 
-    /* ------------ start sequence ------------ */
-    Promise.all([imagesReady, audioReady]).then(() => {
-      console.log('All assets loaded');
-      // attempt silent autoplay (works on desktop)
-      audio.play().then(() => {
-        console.log('Autoplay succeeded without tap');
-        begin();
-      }).catch(() => {
-        console.log('Autoplay blocked – showing tap prompt');
-        promptForTap();
+      function raf(ts) {
+        if (lastTs === null) lastTs = ts;
+        const delta = ts - lastTs;
+        lastTs = ts;
+        if (!paused) {
+          cycle = (cycle + delta) % DURATION; // advance only while playing
+          const t = cycle / DURATION;
+          wrap.style.transform = `translateY(-50%) scale(${Math.pow(
+            SCALE_BASE,
+            t
+          )})`;
+        }
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+
+      /* ======= audio control ======= */
+      function pauseEverything() {
+        paused = true;
+      }
+      function resumeEverything() {
+        paused = false;
+      }
+
+      audio.addEventListener("ended", () => {
+        if (DEBUG) console.log("Track ended — pausing visual");
+        pauseEverything();
+        setTimeout(() => {
+          audio.currentTime = 0;
+          audio
+            .play()
+            .then(() => {
+              if (DEBUG) console.log("Track restarted");
+              resumeEverything();
+            })
+            .catch((err) => {
+              if (DEBUG) console.log("Replay blocked", err);
+            });
+        }, PAUSE_MS);
       });
-    });
 
-    function promptForTap() {
-      loader.textContent = 'Clica para começar';
-      // some mobile browsers require specific events; listen to both
-      loader.addEventListener('click', onUserTap, { once: true });
-      loader.addEventListener('touchend', onUserTap, { once: true });
-    }
-
-    function onUserTap() {
-      console.log('User tapped');
-      audio.play().then(() => {
-        console.log('Audio playing after user tap');
-        begin();
-      }).catch(err => {
-        console.log('Still blocked after tap', err);
-        loader.textContent = 'Toca novamente';
-        // re‑arm listeners for another tap
-        loader.addEventListener('click', onUserTap, { once: true });
-        loader.addEventListener('touchend', onUserTap, { once: true });
+      /* ======= start experience ======= */
+      Promise.all([imagesReady, audioReady]).then(() => {
+        if (DEBUG) console.log("Assets ready");
+        tryStart();
       });
-    }
 
-    function begin() {
-      loader.style.display = 'none';
-      requestAnimationFrame(animate);
+      function tryStart() {
+        audio
+          .play()
+          .then(() => {
+            if (DEBUG) console.log("Autoplay ok");
+            loader.style.display = "none";
+            resumeEverything();
+            brand();
+          })
+          .catch(() => {
+            if (DEBUG) console.log("Autoplay blocked");
+            promptTap();
+          });
+      }
 
-      console.log('%cFeito com amor por Paulo Correia', 'color: #ff66aa; font-weight: bold; font-size: 14px');
-    }
-  </script>
-</body>
+      function promptTap() {
+        loader.innerHTML = "Clica para começar<br>(Áudio recomendado)";
+        ["click", "touchend"].forEach((ev) =>
+          loader.addEventListener(ev, firstTap, { once: true })
+        );
+      }
+
+      function firstTap() {
+        if (DEBUG) console.log("User tap");
+        audio
+          .play()
+          .then(() => {
+            if (DEBUG) console.log("Playing after tap");
+            loader.style.display = "none";
+            resumeEverything();
+            brand();
+          })
+          .catch((err) => {
+            if (DEBUG) console.log("Blocked after tap", err);
+            promptTap();
+          });
+      }
+
+      function brand() {
+        console.log(
+          "%cFeito com amor por Paulo Correia",
+          "color:#ff66aa;font-weight:bold;font-size:14px"
+        );
+      }
+    </script>
+  </body>
 </html>
